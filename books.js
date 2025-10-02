@@ -1,131 +1,80 @@
-// --- Business Logic for Catalogue Manager (The Collection) ---
-/**
- * @class CatalogueManager
- * Manages the collection of Book objects in the library or store.
- */
+// Catalogue manager
 function CatalogueManager() {
-  // Stores Book objects, indexed by their unique catalogId.
+  // This is to store the books objs
   this.books = {};
-  // The counter for assigning unique catalog IDs (SKUs).
-  this.currentId = 1000; // Starting catalog IDs higher for clarity
-}
+  // The counter for assigning id to new books in our catalogue
+  this.currentId = 1000;
+};
 
-/**
- * Assigns a unique catalog ID (SKU) to a new book.
- * @returns {number} The new unique ID.
- */
+// Assign AN id to a new book
 CatalogueManager.prototype.assignId = function() {
   this.currentId += 1;
   return this.currentId;
-};
+}
 
-/**
- * Adds a new Book object to the catalogue manifest.
- * It assigns a unique ID before storing it.
- * @param {Book} book - The Book object to add.
- */
+// Adding a new book to the catalogue
 CatalogueManager.prototype.addBook = function(book) {
-  // 1. Assign the book a unique ID
+  // Assign unique id to the book
   book.catalogId = this.assignId();
-  // 2. Store the book in the manifest object
+
+  // Store the book to our object
   this.books[book.catalogId] = book;
-  console.log(`[CATALOGUE] "${book.title}" added with ID ${book.catalogId}.`);
-};
 
-/**
- * Retrieves a Book object based on its catalog ID.
- * @param {number} id - The unique catalog ID of the book.
- * @returns {Book|false} The book object if found, otherwise false.
- */
+  // console.log(`[CATALOGUE] "${book.tittle} added to ID ${catalogId}"`);
+}
+
+// Find a book in the catalogue
 CatalogueManager.prototype.findBook = function(id) {
-  if (this.books[id] !== undefined) {
+  if(this.books[id] !== undefined) {
     return this.books[id];
-  }
+  } 
   return false;
-};
+}
 
-/**
- * Deletes a Book object from the catalogue based on its catalog ID.
- * @param {number} id - The unique catalog ID of the book to delete.
- * @returns {boolean} True if the book was successfully deleted, otherwise false.
- */
+// Delete a book from our catalogue
 CatalogueManager.prototype.deleteBook = function(id) {
-  if (this.books[id] === undefined) {
-    console.warn(`[ALERT] Catalog ID ${id} not found in manifest.`);
+  if(this.books[id] === undefined) {
+    console.log(`[WARNING] Book with is ${id} not found in the inventory`);
     return false;
-  }
-  // Delete the property from the books object
+  } 
+  // delete the propert 
   delete this.books[id];
-  console.log(`[CATALOGUE] Book with ID ${id} removed from inventory.`);
+  console.log(`[WARNING] Book with is ${id} removed from the inventory!`);
   return true;
-};
+}
 
-// --- Business Logic for Book (The Data Object) ---
-/**
- * @class Book
- * Represents a single title with its core properties.
- * @param {string} title - The title of the book.
- * @param {string} author - The primary author.
- * @param {string} genre - The genre (e.g., Sci-Fi, Mystery).
- * @param {boolean} isAvailable - Whether the book is currently in stock.
- */
-function Book(title, author, genre, isAvailable = true) {
-  this.title = title;
-  this.author = author;
+// Book Logic
+function Book(tittle, author, genre, isAvailable = true) {
+  this.tittle = tittle;
+  this.author =author;
   this.genre = genre;
   this.isAvailable = isAvailable;
-  this.catalogId = null; // Will be assigned by CatalogueManager
+  this.catalogId = null;
 }
 
-/**
- * Returns the full display title and author for public view.
- * @returns {string} The formatted book listing.
- */
-Book.prototype.getDisplayTitle = function() {
-  return `"${this.title}" by ${this.author}`;
-};
-
-// --- Execution Example ---
-
-// 1. Initialize the Catalogue
-const libraryCatalogue = new CatalogueManager();
-
-console.log("--- Initializing Library Catalogue ---");
-
-// 2. Create some Book objects
-const bookA = new Book("Dune", "Frank Herbert", "Sci-Fi", true);
-const bookB = new Book("The Martian", "Andy Weir", "Sci-Fi", true);
-const bookC = new Book("Pride and Prejudice", "Jane Austen", "Classic", false);
-
-// 3. Add the books to the catalogue (using the addBook method, which assigns the ID)
-libraryCatalogue.addBook(bookA); // ID 1001
-libraryCatalogue.addBook(bookB); // ID 1002
-libraryCatalogue.addBook(bookC); // ID 1003
-
-console.log("\n--- Inventory Review ---");
-
-// 4. Find and inspect a specific book (using the findBook method)
-const sciFiBook = libraryCatalogue.findBook(1002);
-if (sciFiBook) {
-  console.log(`Found ID ${sciFiBook.catalogId}: ${sciFiBook.getDisplayTitle()}`);
-  if (sciFiBook.isAvailable) {
-    console.log("[STATUS] Available for loan.");
-    // Update the status of the book
-    sciFiBook.isAvailable = false;
-    console.log(`[UPDATE] Status changed to UNAVAILABLE (Checked out by user).`);
-  }
+Book.prototype.getBookInfo = function() {
+  return `"${this.tittle}" is written by ${this.author} and is of the genre ${this.genre}`;
 }
 
-// 5. Delete a book from the inventory (using the deleteBook method)
-console.log("\n--- Inventory Management ---");
-libraryCatalogue.deleteBook(1001); // "Dune" removed
+// Initialize a catalogue
+const kisumuBookCatalogue = new CatalogueManager();
 
-// 6. Attempt to find the removed book
-const removedBook = libraryCatalogue.findBook(1001);
-if (!removedBook) {
-    console.log("[STATUS] Cannot locate ID 1001. Inventory is up to date.");
-}
 
-// 7. Show the final catalogue (The 'books' collection)
-console.log("\n--- FINAL CATALOGUE (Remaining Books) ---");
-console.log(libraryCatalogue.books);
+const bookA = new Book("Dune", "Abraham Achemedes", "Fantasy", true);
+const bookB = new Book("The martian", "Kingstone", "Drama", true);
+const bookC = new Book("The big river", "James", "Action", true);
+const bookD = new Book("Nairobi Lifestyle", "Simon", "Fantasy", false);
+
+// Add new books to the kisumu Library
+kisumuBookCatalogue.addBook(bookA);
+kisumuBookCatalogue.addBook(bookB);
+kisumuBookCatalogue.addBook(bookC);
+kisumuBookCatalogue.addBook(bookD);
+
+
+const fantasyBooks = kisumuBookCatalogue.findBook(1060);
+console.log(fantasyBooks)
+
+kisumuBookCatalogue.deleteBook(1002);
+
+console.log(kisumuBookCatalogue);
